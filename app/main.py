@@ -4,7 +4,7 @@ from pathlib import Path
 from aiohttp import web
 
 from .config import Settings
-from .proxy import AnnouncementProxy, ControlError, UpstreamError
+from .proxy import AnnouncementProxy, ControlError, UpstreamError, serialize_with_size
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 PROXY = web.AppKey("proxy", AnnouncementProxy)
@@ -21,13 +21,13 @@ def json_response(data: dict, status: int = 200) -> web.Response:
 
 
 def announcement_payload(proxy: AnnouncementProxy, entry, **extra) -> dict:
-    body, content_type = entry
+    age = proxy.clock() - entry.checked_at
     return {
-        "announcement": body.decode("utf-8", "replace"),
-        "content_type": content_type,
+        "announcement": entry.text,
+        "content_type": entry.content_type,
         **extra,
-        "age_seconds": None if proxy.age() is None else round(proxy.age(), 3),
-        "etag": proxy.entry.etag if proxy.entry else None,
+        "age_seconds": round(age, 3),
+        "etag": entry.etag,
     }
 
 
@@ -48,30 +48,32 @@ async def index(request: web.Request) -> web.StreamResponse:
 async def handle_read(request: web.Request) -> web.StreamResponse:
     proxy = get_proxy(request)
     try:
-        body, content_type, result, stale = await proxy.read()
+        entry, result, stale = await proxy.read_entry()
     except UpstreamError as exc:
         return json_response(error_payload(proxy, exc), status=502)
-    return json_response(
-        announcement_payload(
-            proxy, (body, content_type), result=result, stale=stale, verified=False
-        )
+    payload = announcement_payload(
+        proxy, entry, result=result, stale=stale, verified=False
+    )
+    payload["mode"] = "full"
+    return web.Response(
+        body=serialize_with_size(payload),
+        content_type="application/json",
+        charset="utf-8",
     )
 
 
 async def handle_verify(request: web.Request) -> web.StreamResponse:
     proxy = get_proxy(request)
+    base_etag = request.query.get("base_etag") or request.headers.get("If-None-Match")
     try:
-        body, content_type, outcome = await proxy.verify()
+        result = await proxy.verify_incremental(base_etag)
     except UpstreamError as exc:
         return json_response(error_payload(proxy, exc), status=502)
-    return json_response(
-        announcement_payload(
-            proxy,
-            (body, content_type),
-            result=outcome,
-            stale=False,
-            verified=True,
-        )
+    return web.Response(
+        body=result.body,
+        content_type="application/json",
+        charset="utf-8",
+        headers={"ETag": result.etag} if result.etag else {},
     )
 
 

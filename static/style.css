@@ -61,6 +61,7 @@ main {
 .screen-badge.fresh { background: rgba(77,208,168,.15); color: var(--accent); }
 .screen-badge.stale { background: rgba(240,180,41,.16); color: var(--warn); }
 .screen-badge.error { background: rgba(255,107,107,.16); color: var(--danger); }
+.screen-badge.notice { background: rgba(240,180,41,.16); color: var(--warn); }
 
 .announcement {
   font-size: clamp(26px, 4vw, 44px);
