@@ -1,0 +1,151 @@
+:root {
+  --bg: #0f1419;
+  --panel: #182027;
+  --panel-2: #1f2a33;
+  --text: #e8edf2;
+  --muted: #8fa1b0;
+  --accent: #4dd0a8;
+  --warn: #f0b429;
+  --danger: #ff6b6b;
+  --border: #2b3945;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "Noto Sans SC", "PingFang SC", sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  padding: 28px 32px 12px;
+}
+header h1 { margin: 0; font-size: 26px; }
+header .sub { margin: 6px 0 0; color: var(--muted); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  gap: 20px;
+  padding: 16px 32px 48px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; padding: 16px; }
+}
+
+.screen {
+  grid-row: span 2;
+  background: linear-gradient(160deg, #14212a, #101820);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.screen-badge {
+  align-self: flex-start;
+  font-size: 13px;
+  letter-spacing: .04em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #24313c;
+  color: var(--muted);
+}
+.screen-badge.fresh { background: rgba(77,208,168,.15); color: var(--accent); }
+.screen-badge.stale { background: rgba(240,180,41,.16); color: var(--warn); }
+.screen-badge.error { background: rgba(255,107,107,.16); color: var(--danger); }
+
+.announcement {
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 600;
+  margin: 0;
+  min-height: 2.4em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.screen-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+  font-size: 13px;
+}
+.screen-meta div { display: flex; gap: 8px; }
+.screen-meta dt { color: var(--muted); }
+.screen-meta dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.screen-actions { display: flex; gap: 12px; margin-top: auto; }
+
+button {
+  font: inherit;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: filter .15s, transform .05s;
+}
+button:hover { filter: brightness(1.15); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .55; cursor: progress; }
+button.primary { background: var(--accent); color: #06251c; border-color: transparent; font-weight: 600; }
+
+.screen-error {
+  margin: 0;
+  color: var(--danger);
+  background: rgba(255,107,107,.1);
+  border: 1px solid rgba(255,107,107,.3);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.panel h2 { margin: 0 0 14px; font-size: 15px; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+
+.kv { margin: 0; display: grid; gap: 10px; font-size: 14px; }
+.kv div { display: flex; justify-content: space-between; gap: 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+.field { display: block; margin-bottom: 14px; }
+.field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+textarea, input[type="range"] { width: 100%; }
+textarea {
+  font: inherit;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  resize: vertical;
+}
+input[type="range"] { accent-color: var(--accent); }
+
+.switch { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.switch input { width: 18px; height: 18px; accent-color: var(--danger); }
+
+.log-panel ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-height: 260px; overflow: auto; }
+.log li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 6px;
+}
+.log li b { color: var(--text); font-weight: 600; }
+.log li .t { font-variant-numeric: tabular-nums; color: #61727f; flex: 0 0 auto; }

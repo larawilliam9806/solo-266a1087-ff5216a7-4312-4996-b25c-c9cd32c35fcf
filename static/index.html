@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>门店公告屏 · 缓存代理</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>门店公告屏</h1>
+  <p class="sub">总部响应变慢时，可先展示旧公告，后台再核验更新。</p>
+</header>
+
+<main>
+  <section class="screen" aria-live="polite">
+    <div class="screen-badge" id="screen-badge">等待首次读取</div>
+    <p class="announcement" id="announcement">—</p>
+    <dl class="screen-meta">
+      <div><dt>来源</dt><dd id="meta-source">—</dd></div>
+      <div><dt>缓存年龄</dt><dd id="meta-age">—</dd></div>
+      <div><dt>ETag</dt><dd id="meta-etag">—</dd></div>
+    </dl>
+    <div class="screen-actions">
+      <button id="btn-read" class="primary">试读</button>
+      <button id="btn-verify">核验更新</button>
+    </div>
+    <p class="screen-error" id="screen-error" hidden></p>
+  </section>
+
+  <section class="panel">
+    <h2>缓存状态</h2>
+    <dl class="kv">
+      <div><dt>缓存副本</dt><dd id="st-present">—</dd></div>
+      <div><dt>年龄</dt><dd id="st-age">—</dd></div>
+      <div><dt>状态</dt><dd id="st-phase">—</dd></div>
+      <div><dt>在途回源</dt><dd id="st-inflight">—</dd></div>
+      <div><dt>新鲜 / 可用期限</dt><dd id="st-ttl">—</dd></div>
+      <div><dt>回源次数 / 304</dt><dd id="st-hits">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>源站控制</h2>
+    <label class="field">
+      <span>公告内容</span>
+      <textarea id="origin-text" rows="3"></textarea>
+    </label>
+    <button id="btn-save-announcement">发布新公告</button>
+
+    <label class="field">
+      <span>模拟慢应答 <b id="delay-label">0 秒</b></span>
+      <input id="origin-delay" type="range" min="0" max="10" step="0.5" value="0">
+    </label>
+
+    <label class="switch">
+      <input id="origin-fail" type="checkbox">
+      <span>模拟源站故障（返回 503）</span>
+    </label>
+  </section>
+
+  <section class="panel log-panel">
+    <h2>操作记录</h2>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

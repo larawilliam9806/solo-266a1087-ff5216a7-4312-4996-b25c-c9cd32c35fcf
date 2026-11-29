@@ -1,0 +1,34 @@
+services:
+  origin:
+    build: .
+    command: ["python", "-m", "app.origin"]
+    environment:
+      ORIGIN_PORT: "8001"
+    expose:
+      - "8001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/admin/state')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  proxy:
+    build: .
+    command: ["python", "-m", "app.main"]
+    environment:
+      ORIGIN_URL: "http://origin:8001"
+      SOFT_TTL_SECONDS: "5"
+      HARD_TTL_SECONDS: "30"
+      UPSTREAM_TIMEOUT_SECONDS: "10"
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      origin:
+        condition: service_healthy
